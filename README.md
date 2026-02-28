@@ -240,8 +240,8 @@ reduction.
 
 # 👤 Maintainer
 
-ReiiAp\
-GitHub: https://github.com/reiiap\
+ReiiAp
+GitHub: https://github.com/reiiap
 Repository: https://github.com/reiiap/Resourcepack-Optimize
 
 ------------------------------------------------------------------------
