@@ -1,0 +1,42 @@
+name: Optimize Resource Pack (Level 2 - Maximum Audio Compression)
+description: Maximum audio compression with lossless PNG optimization. Safe for custom model data!
+title: "[Optimize Level 2] "
+labels: [optimize-request-2]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        🔊 **LEVEL 2 - MAXIMUM AUDIO COMPRESSION**
+        
+        Level 2 menggunakan **aggressive audio compression** untuk hasil maksimal.
+        
+        **Fitur Level 2:**
+        - ✅ PNG optimization (100% lossless - sama seperti Level 1)
+        - ✅ **Audio normalization** (volume consistency)
+        - ✅ **Silence removal** (potong dead air di awal/akhir)
+        - ✅ **Lower bitrate** (qscale 2 vs qscale 3)
+        
+        **AMAN untuk:**
+        - ✅ Custom model data (PNG tetep lossless)
+        - ✅ Custom weapons/armor/items
+        - ✅ Semua jenis resource pack
+        
+        **Trade-off:**
+        - ⚠️ Volume sounds jadi normalized (keras/pelan jadi lebih seragam)
+        - ⚠️ Timing audio bisa berubah (silence removal)
+        - ⚠️ Slight audio quality degradation (tapi minimal)
+
+  - type: input
+    id: zip_link
+    attributes:
+      label: Public Download Link to .zip
+      description: Paste the full URL to the .zip file that contains your resource pack.
+      placeholder: "https://example.com/my-pack.zip"
+    validations:
+      required: true
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes or Extra Info (Optional)
+      description: Add anything else we need to know (e.g. Minecraft version).

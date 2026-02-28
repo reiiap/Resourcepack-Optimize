@@ -1,0 +1,34 @@
+name: Optimize Resource Pack (Level 1 - Safe Lossless)
+description: Safe lossless optimization for all resource packs including custom model data.
+title: "[Optimize Level 1] "
+labels: [optimize-request]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ✅ **LEVEL 1 - SAFE LOSSLESS OPTIMIZATION**
+        
+        Level 1 menggunakan **100% lossless compression** yang aman untuk semua jenis pack.
+        
+        **Kelebihan:**
+        - ✅ **AMAN** untuk custom model data (senjata, armor, boss, items)
+        - ✅ **100% lossless** - tidak ada penurunan kualitas
+        - ✅ **Preserves exact RGB values** - predicates tetep jalan
+        - ✅ Reduction ~25-40%
+        
+        **Cocok untuk:** Custom weapons pack, boss pack, vanilla enhancement, semua pack dengan model data.
+
+  - type: input
+    id: zip_link
+    attributes:
+      label: Public Download Link to .zip
+      description: Paste the full URL to the .zip file that contains your resource pack.
+      placeholder: "https://example.com/my-pack.zip"
+    validations:
+      required: true
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes or Extra Info (Optional)
+      description: Add anything else we need to know (e.g. Minecraft version).

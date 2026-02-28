@@ -1,0 +1,248 @@
+name: Optimize Resource Pack (Level 2)
+
+on:
+  issues:
+    types: [labeled]
+
+jobs:
+  process_resource_pack_level2:
+    if: github.event.label.name == 'optimize-request-2'
+    runs-on: ubuntu-latest
+
+    permissions:
+      issues: write
+      contents: read
+
+    steps:
+      - name: Extract zip link from issue
+        id: extract
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ISSUE_NUMBER="${{ github.event.issue.number }}"
+          REPO="${{ github.repository }}"
+
+          RAW_URL=$(echo "${{ github.event.issue.body }}" | grep -oP 'https?://[^\s)]*\.zip[^\s)]*' | head -n 1)
+
+          if [[ -z "$RAW_URL" ]]; then
+            echo "No .zip URL found in issue body."
+            echo "status=failed" >> "$GITHUB_OUTPUT"
+
+            echo "❌ Adding invalid-url label due to missing .zip URL"
+            gh issue edit "$ISSUE_NUMBER" --repo "$REPO" \
+              --add-label invalid-url \
+              --remove-label optimize-request-2
+
+            exit 1
+          fi
+
+          # Fix Dropbox links by ensuring dl=1
+          if [[ "$RAW_URL" =~ dropbox\.com ]]; then
+            ZIP_URL=$(echo "$RAW_URL" | sed -E 's/[?&]dl=[01]//g')
+            if [[ "$ZIP_URL" == *\?* ]]; then
+              ZIP_URL="${ZIP_URL}&dl=1"
+            else
+              ZIP_URL="${ZIP_URL}?dl=1"
+            fi
+          else
+            ZIP_URL="$RAW_URL"
+          fi
+
+          # Check if URL is downloadable
+          if [[ "$ZIP_URL" =~ dropbox\.com ]]; then
+            # Dropbox requires full download to verify
+            if ! curl -s --fail --output /dev/null "$ZIP_URL"; then
+              echo "❌ Dropbox URL not reachable: $ZIP_URL"
+              echo "status=failed" >> "$GITHUB_OUTPUT"
+
+              gh issue comment "$ISSUE_NUMBER" --repo "$REPO" \
+                --body="❌ Invalid Dropbox URL.\n\nEnsure the link is public and includes \`dl=1\`."
+
+              gh issue edit "$ISSUE_NUMBER" --repo "$REPO" \
+                --add-label invalid-url \
+                --remove-label optimize-request-2
+
+              gh issue close "$ISSUE_NUMBER" --repo "$REPO"
+              exit 1
+            fi
+          else
+            # Regular .zip URL check via HTTP headers
+            if ! curl -sI --fail "$ZIP_URL" | grep -q "200 OK"; then
+              echo "❌ URL not responding with 200 OK: $ZIP_URL"
+              echo "status=failed" >> "$GITHUB_OUTPUT"
+
+              gh issue comment "$ISSUE_NUMBER" --repo "$REPO" \
+                --body="❌ Invalid or unreachable .zip URL provided.\n\nMake sure it is public and ends in \`.zip\`."
+
+              gh issue edit "$ISSUE_NUMBER" --repo "$REPO" \
+                --add-label invalid-url \
+                --remove-label optimize-request-2
+
+              gh issue close "$ISSUE_NUMBER" --repo "$REPO"
+              exit 1
+            fi
+          fi
+
+          echo "zip_url=$ZIP_URL" >> "$GITHUB_OUTPUT"
+          echo "status=success" >> "$GITHUB_OUTPUT"
+
+      - name: Download and unzip resource pack
+        run: |
+          mkdir input
+          cd input
+          echo "⬇️ Downloading zip file..."
+          curl -sL "${{ steps.extract.outputs.zip_url }}" -o pack.zip
+
+          echo "📦 Unpacking zip..."
+          unzip -q pack.zip -d unpacked
+
+          echo "✅ Resource pack extracted."
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq > /dev/null
+          sudo apt-get install -y -qq optipng advancecomp ffmpeg zip parallel > /dev/null
+
+          echo "🔍 Verifying installation..."
+          for cmd in optipng advpng ffmpeg zip parallel; do
+            if ! command -v "$cmd" >/dev/null 2>&1; then
+              echo "❌ $cmd not found after installation."
+              exit 1
+            else
+              echo "✅ $cmd is installed: $($cmd --version 2>&1 | head -n 1)"
+            fi
+          done
+
+      - name: Remove Shader Folder
+        run: |
+          SHADER_DIR="input/unpacked/assets/minecraft/shaders"
+          if [[ -d "$SHADER_DIR" ]]; then
+            rm -rf "$SHADER_DIR"
+            echo "🗑️ Removed shader folder: assets/minecraft/shaders"
+          else
+            echo "ℹ️ No shader folder found, skipping."
+          fi
+
+      - name: Optimize PNG files (Lossless)
+        shell: bash
+        run: |
+          set +e
+          set +o pipefail
+          echo "🖼️ Scanning PNG files..."
+          mapfile -t FILES < <(find input/unpacked -type f -iname '*.png')
+
+          TOTAL=${#FILES[@]}
+          echo "🖼️ Found $TOTAL PNG files"
+
+          if [[ $TOTAL -eq 0 ]]; then
+            echo "⚠️  No PNG files to optimize"
+          else
+            # Get original size
+            ORIGINAL_SIZE=$(du -sb input/unpacked | awk '{print $1}')
+
+            # Pass 1: OptiPNG (lossless)
+            echo "🔄 Pass 1/2: OptiPNG optimization..."
+            find input/unpacked -type f -iname '*.png' | \
+              parallel -j+0 --bar 'optipng -o7 -fix {} >/dev/null 2>&1 || true'
+
+            # Pass 2: AdvPNG (extra squeeze)
+            echo "🔄 Pass 2/2: AdvPNG compression..."
+            find input/unpacked -type f -iname '*.png' | \
+              parallel -j+0 --bar 'advpng -z -4 {} >/dev/null 2>&1 || true'
+
+            # Calculate size savings
+            NEW_SIZE=$(du -sb input/unpacked | awk '{print $1}')
+            SAVED=$((ORIGINAL_SIZE - NEW_SIZE))
+            PERCENT=$((SAVED * 100 / ORIGINAL_SIZE))
+
+            echo "✅ PNG optimization complete (Lossless)"
+            echo "💾 Saved: $(numfmt --to=iec $SAVED) ($PERCENT%)"
+          fi
+
+      - name: Compress OGG files (Level 2 - Aggressive)
+        shell: bash
+        run: |
+          set +e
+          set +o pipefail
+          echo "🔊 Scanning OGG files..."
+          mapfile -t FILES < <(find input/unpacked -type f -iname '*.ogg')
+
+          TOTAL=${#FILES[@]}
+          echo "🔊 Found $TOTAL OGG files"
+
+          if [[ $TOTAL -eq 0 ]]; then
+            echo "⚠️  No OGG files to compress"
+          else
+            # Get original audio size
+            ORIGINAL_SIZE=$(find input/unpacked -type f -iname '*.ogg' -exec du -cb {} + | tail -1 | awk '{print $1}')
+
+            # Aggressive optimize function
+            optimize_ogg_aggressive() {
+              local file="$1"
+              # Normalize audio, remove silence, compress to lower bitrate
+              ffmpeg -v error -y -i "$file" \
+                -af "loudnorm=I=-16:TP=-1.5:LRA=11,silenceremove=1:0:-50dB" \
+                -c:a libvorbis -qscale:a 2 \
+                -ar 44100 \
+                "${file}.tmp.ogg" 2>/dev/null
+              
+              if [[ -f "${file}.tmp.ogg" ]]; then
+                mv -f "${file}.tmp.ogg" "$file"
+              fi
+            }
+            export -f optimize_ogg_aggressive
+
+            echo "🔄 Aggressive audio compression (normalization + silence removal + lower bitrate)..."
+            find input/unpacked -type f -iname '*.ogg' | \
+              parallel -j+0 --bar optimize_ogg_aggressive {}
+
+            # Calculate audio size savings
+            NEW_SIZE=$(find input/unpacked -type f -iname '*.ogg' -exec du -cb {} + | tail -1 | awk '{print $1}')
+            SAVED=$((ORIGINAL_SIZE - NEW_SIZE))
+            PERCENT=$((SAVED * 100 / ORIGINAL_SIZE))
+
+            echo "✅ OGG compression complete (Level 2 - Aggressive)"
+            echo "💾 Saved: $(numfmt --to=iec $SAVED) ($PERCENT%)"
+          fi
+
+      - name: Upload Optimized Folder
+        uses: actions/upload-artifact@v4
+        with:
+          name: pack-teroptimasi-level2
+          path: input/unpacked
+
+      - name: Comment + Label + Close Issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+
+          ISSUE_NUMBER="${{ github.event.issue.number }}"
+          REPO="${{ github.repository }}"
+          RUN_ID="${{ github.run_id }}"
+
+          if ! command -v gh > /dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq gh
+          fi
+
+          if [[ "${{ steps.extract.outputs.status }}" == "success" && -d input/unpacked ]]; then
+            gh issue comment "$ISSUE_NUMBER" --repo "$REPO" \
+              --body=$'✅ Level 2 Optimization complete!\n\n🔊 **Aggressive audio compression** applied (normalization + silence removal + lower bitrate).\n🖼️ **PNG lossless** - safe for custom model data.\n\n⚠️ Test audio in-game to ensure sounds behave as expected.\n\nDownload from: https://github.com/'"$REPO"'/actions/runs/'"$RUN_ID"
+
+            gh issue edit "$ISSUE_NUMBER" --repo "$REPO" \
+              --add-label optimization-success-level2 \
+              --remove-label optimize-request-2
+
+            gh issue close "$ISSUE_NUMBER" --repo "$REPO"
+          else
+            gh issue comment "$ISSUE_NUMBER" --repo "$REPO" \
+              --body=$'❌ Optimization failed.\n\nEnsure your issue contains a valid public .zip file link.'
+
+            gh issue edit "$ISSUE_NUMBER" --repo "$REPO" \
+              --add-label optimization-failed \
+              --remove-label optimize-request-2
+
+            gh issue close "$ISSUE_NUMBER" --repo "$REPO"
+          fi
