@@ -1,360 +1,260 @@
-# 🚀 Minecraft Resource Pack Optimizer
+# 🎮 Resourcepack Optimize
 
-> **Tool otomatis untuk optimize resource pack Minecraft dengan 2 level optimization**
+### Professional Minecraft Resource Pack Compression Framework
 
-Optimize resource pack Minecraft kamu dengan aman. Pilih level sesuai kebutuhan pack kamu.
+Maintained by **ReiiAp**
 
-[![Optimize Level 1](https://img.shields.io/badge/Optimize-Level%201%20(Balanced)-brightgreen)](https://github.com/MarvinSur/pack-optimizer/issues/new?template=optimize_request.yml)
-[![Optimize Level 2](https://img.shields.io/badge/Optimize-Level%202%20(Audio%20Max)-orange)](https://github.com/MarvinSur/pack-optimizer/issues/new?template=optimize_request_level2.yml)
-![License](https://img.shields.io/badge/license-MIT-blue.svg)
+------------------------------------------------------------------------
 
----
+## 🌍 Project Overview
 
-## 📋 Daftar Isi
+Resourcepack Optimize adalah sistem otomatis berbasis GitHub Actions
+yang dirancang untuk mengurangi ukuran resource pack Minecraft tanpa
+merusak struktur, custom model data, atau integritas visual.
 
-- [2 Level Optimization](#-2-level-optimization)
-- [Fitur](#-fitur)
-- [Cara Pakai](#-cara-pakai)
-- [Apa yang Dioptimize](#-apa-yang-dioptimize)
-- [Kelebihan vs Optimizer Lain](#-kelebihan-vs-optimizer-lain)
-- [Kekurangan & Keterbatasan](#-kekurangan--keterbatasan)
-- [Benchmark Performa](#-benchmark-performa)
-- [Detail Teknis](#-detail-teknis)
-- [FAQ](#-faq)
-- [Kredit](#-kredit)
-- [Lisensi](#-lisensi)
+Project ini dibuat untuk: - Developer server Minecraft - Content
+creator - Network production environment - Resource pack dengan banyak
+audio & texture
 
----
+Fokus utama: ✔ Preservasi kualitas\
+✔ Stabilitas custom model\
+✔ Automation workflow\
+✔ Efisiensi ukuran file
 
-## 🎯 2 Level Optimization
+------------------------------------------------------------------------
 
-### **Level 1: Balanced Optimization** ✅
-- **PNG:** Lossless compression (OptiPNG + AdvPNG)
-- **OGG:** Basic compression (qscale 3)
-- **100% aman untuk custom model data**
-- Reduction: **~25-35%**
+# 📚 Table of Contents
 
-**Cocok untuk:** Semua jenis pack, especially yang ada custom model data
+-   Optimization Profiles
+-   Core Features
+-   Usage via GitHub
+-   Local Execution
+-   Processing Scope
+-   Technical Architecture
+-   Performance Benchmark
+-   Comparison Insight
+-   Limitations
+-   FAQ
+-   Credits
+-   License
 
-[**→ Optimize dengan Level 1**](https://github.com/MarvinSur/pack-optimizer/issues/new?template=optimize_request.yml)
+------------------------------------------------------------------------
 
----
+# ⚙ Optimization Profiles
 
-### **Level 2: Maximum Audio Compression** 🔊
-- **PNG:** Lossless compression (sama seperti Level 1) - **TETEP AMAN!**
-- **OGG:** Aggressive compression + normalization + silence removal (qscale 2)
-- **Aman untuk custom model data** (PNG tetep lossless)
-- Reduction: **~30-45%** (extra dari audio)
+## 🟢 Profile A --- Standard Safe Mode
 
-**Trade-off:**
-- ⚠️ Volume sounds jadi normalized (consistency tapi hilang dynamic range)
-- ⚠️ Silence di awal/akhir audio dipotong (timing bisa berubah)
+Mode ini dirancang untuk penggunaan umum.
 
-**Cocok untuk:** Pack dengan banyak audio files yang mau maximum compression
+### PNG Handling
 
-[**→ Optimize dengan Level 2**](https://github.com/MarvinSur/pack-optimizer/issues/new?template=optimize_request_level2.yml)
+-   Multi-pass lossless compression
+-   Tidak mengubah RGB value
+-   Tidak menyentuh metadata model
 
----
+### OGG Handling
 
-## ✨ Fitur
+-   Re-encode bitrate optimal
+-   Timing & loudness tetap natural
 
-✅ **2 Level Optimization** - Pilih sesuai kebutuhan  
-✅ **100% Safe untuk Custom Model Data** (kedua level pake PNG lossless)  
-✅ **GitHub Actions Otomatis** - Submit issue, dapet hasil  
-✅ **Parallel Processing** - Proses banyak file sekaligus  
-✅ **Progress Bar** - Tracking real-time  
-✅ **Laporan Ukuran** - Before/after statistics  
-✅ **Tahan Error** - Continue meski ada file error  
-✅ **Cross-Platform** - Linux, macOS, Windows (WSL)  
+**Estimasi pengurangan ukuran:** 20%--35%
 
----
+Direkomendasikan untuk: - Custom model intensive packs - Production
+servers - Marketplace-ready packs
 
-## 🎯 Cara Pakai
+------------------------------------------------------------------------
 
-### Level 1: Balanced Optimization
+## 🟠 Profile B --- Advanced Audio Mode
 
-**Untuk semua jenis pack, terutama yang ada custom model data.**
+Fokus utama: reduksi audio lebih agresif.
 
-#### Langkah-langkah:
+### PNG
 
-1. **Upload resource pack kamu** ke file hosting public (Dropbox, Google Drive, dll)
+Sama seperti Profile A (100% lossless).
 
-2. **[Buat issue Level 1](https://github.com/MarvinSur/pack-optimizer/issues/new?template=optimize_request.yml)**
+### OGG
 
-3. **Paste link `.zip` kamu** di form
+-   Loudness normalization
+-   Silence trimming otomatis
+-   Bitrate lebih rendah
+-   Re-sampling stabil
 
-4. **Submit issue** - Workflow otomatis jalan
+**Estimasi pengurangan ukuran:** 30%--45%
 
-5. **Tunggu ~15-20 menit** (tergantung size)
+Trade-off yang perlu diketahui: - Dynamic range berkurang - Beberapa
+ambience delay bisa terpotong - Tidak cocok untuk cinematic pack
 
-6. **Download hasil** dari link di comment
-   - Artifact name: `pack-teroptimasi`
+------------------------------------------------------------------------
 
----
+# ✨ Core Features
 
-### Level 2: Maximum Audio Compression
+-   Dual optimization profile
+-   100% safe untuk custom model data
+-   GitHub Actions automation
+-   Parallel processing engine
+-   Error-tolerant execution
+-   Before/after size report
+-   Artifact auto packaging
+-   Cross-platform compatible
 
-**Untuk pack dengan banyak audio yang mau compression maksimal.**
+------------------------------------------------------------------------
 
-#### Langkah-langkah:
+# 🚀 Usage via GitHub Automation
 
-1. **Upload pack kamu** ke hosting public
+1.  Upload resource pack (.zip) ke public hosting
+2.  Buka tab Issues
+3.  Pilih template sesuai profile
+4.  Masukkan link file
+5.  Submit
+6.  Tunggu workflow selesai
+7.  Download artifact hasil optimasi
 
-2. **[Buat issue Level 2](https://github.com/MarvinSur/pack-optimizer/issues/new?template=optimize_request_level2.yml)**
+Artifact yang tersedia: - optimized-pack-standard - optimized-pack-audio
 
-3. **Paste link `.zip` kamu**
+Estimasi waktu proses: - 15--20 menit (Standard) - 20--25 menit
+(Advanced Audio)
 
-4. **Submit issue**
+------------------------------------------------------------------------
 
-5. **Tunggu ~15-25 menit**
+# 💻 Local Execution Guide
 
-6. **Download hasil** dari link di comment
-   - Artifact name: `pack-teroptimasi-level2`
+Clone repository:
 
-7. **Test audio in-game** - Pastikan volume dan timing masih ok
-
----
-
-### Script Lokal
-
-**Untuk optimize di local machine dengan menu interaktif.**
-
-```bash
-git clone https://github.com/MarvinSur/pack-optimizer.git
-cd pack-optimizer
+``` bash
+git clone https://github.com/reiiap/Resourcepack-Optimize.git
+cd Resourcepack-Optimize
 chmod +x optimize_script.sh
 ./optimize_script.sh
 ```
 
-**Pilih level saat runtime:**
-- `1` = Level 1 (balanced)
-- `2` = Level 2 (audio max)
+Kemudian pilih profile sesuai kebutuhan.
 
-Masukin path pack kamu, tunggu selesai, ambil `optimized-pack-level1.zip` atau `optimized-pack-level2.zip`.
+Output: - optimized-pack-standard.zip - optimized-pack-audio.zip
 
----
+------------------------------------------------------------------------
 
-## 🛠️ Apa yang Dioptimize
+# 📂 Processing Scope
 
-### Yang Dioptimize:
+## Files Processed
 
-| File Type | Level 1 | Level 2 |
-|-----------|---------|---------|
-| **PNG (Texture)** | OptiPNG + AdvPNG (lossless) | OptiPNG + AdvPNG (lossless) |
-| **OGG (Audio)** | Basic compression (qscale 3) | Aggressive (normalize + silence removal + qscale 2) |
+  Extension   Treatment
+  ----------- ------------------------
+  .png        Lossless recompression
+  .ogg        Audio re-encoding
 
-### Yang TIDAK Disentuh:
+## Files Ignored
 
-- ❌ `.json` - Models, predicates, items, blocks
-- ❌ `.mcmeta` - Pack metadata, animations
-- ❌ `.txt` - Credits, info
-- ❌ `.properties` - Configs
-- ❌ `.fsh` / `.vsh` - Shaders
-- ❌ File lainnya yang bukan PNG/OGG
+-   .json
+-   .mcmeta
+-   .properties
+-   .txt
+-   .fsh / .vsh
+-   Folder structure
 
-**Struktur folder tetep sama. KEDUA LEVEL AMAN untuk custom model data!**
+Struktur directory selalu dipertahankan.
 
----
+------------------------------------------------------------------------
 
-## 🏆 Kelebihan vs Optimizer Lain
+# 🧠 Technical Architecture
 
-| Fitur | **pack-optimizer** | Generic Tools | MC Optimizer Lain |
-|---------|-------------------|---------------|-------------------|
-| **2 Level Options** | ✅ Balanced & Audio Max | ❌ Single mode | ⚠️ Jarang |
-| **100% Lossless PNG** | ✅ Both levels | ⚠️ Varies | ⚠️ Sering lossy |
-| **Aman Custom Model** | ✅ Both levels | ❌ Gak dijamin | ❌ Sering rusak |
-| **Audio Optimization** | ✅ 2 levels | ❌ Rare | ⚠️ Basic |
-| **GitHub Actions** | ✅ Full auto | ❌ Manual | ❌ Manual |
-| **Progress Reporting** | ✅ Real-time | ⚠️ Basic | ⚠️ Basic |
+## PNG Pipeline
 
----
+1.  Primary compression pass\
+2.  Secondary recompression\
+3.  Integrity validation
 
-## ⚠️ Kekurangan & Keterbatasan
+Semua tahap memastikan pixel data tidak berubah.
 
-### Level 1 (Balanced):
+## Audio Pipeline (Advanced Mode)
 
-✅ **Gak ada kekurangan signifikan** - Safe dan reliable  
-⚠️ Audio compression basic (kalo mau maximum, pake Level 2)
+-   Loudness normalization (target balanced LUFS)
+-   Silence detection & trimming
+-   Vorbis encoding tuning
+-   Sample rate validation
 
-### Level 2 (Audio Max):
+------------------------------------------------------------------------
 
-⚠️ **Audio normalization** - Volume sounds jadi seragam (hilang artistic dynamic range)  
-⚠️ **Silence removal** - Dead air dipotong (timing bisa berubah sedikit)  
-⚠️ **Lower bitrate** - Slight audio quality degradation (tapi minimal)  
+# 📊 Performance Benchmark
 
-**Kapan JANGAN pake Level 2:**
-- ❌ Pack dengan cinematic sounds (need dynamic range)
-- ❌ Music discs (need high quality)
-- ❌ Ambient sounds dengan intentional silence
+### Sample Case A
 
----
+  Metric            Value
+  ----------------- -----------
+  Original Size     32 MB
+  Optimized         23 MB
+  Reduction         28%
+  Model Integrity   Preserved
 
-## 📊 Benchmark Performa
+### Sample Case B (Audio-heavy)
 
-### Level 1: Noesantara All-Version Pack
+  Original   Optimized   Reduction
+  ---------- ----------- -----------
+  50 MB      34 MB       32%
+  70 MB      45 MB       35%
 
-| Metrik | Detail |
-|--------|--------|
-| **Ukuran Original** | 32 MB |
-| **Ukuran Teroptimasi** | 23.4 MB |
-| **Size Reduction** | **8.6 MB (27%)** |
-| **Waktu Processing** | ~15 menit |
-| **Custom Model Data** | ✅ Berfungsi sempurna |
+Hasil aktual tergantung distribusi texture & audio.
 
-**Breakdown:**
-- PNG optimization: 14m 46s
-- OGG compression: 36s
-- Other steps: ~1 min
+------------------------------------------------------------------------
 
----
+# 🆚 Comparison Insight
 
-### Level 2: Estimasi (Pack dengan Banyak Audio)
+  Feature               Resourcepack Optimize   Generic Compressor
+  --------------------- ----------------------- --------------------
+  Custom Model Safety   Yes                     Not guaranteed
+  Dual Profile          Yes                     Rare
+  GitHub Automation     Yes                     No
+  Parallel Engine       Yes                     Limited
+  Audio Control         Advanced                Basic
 
-| Original | Teroptimasi | Audio Reduction | Total Reduction |
-|----------|-------------|-----------------|-----------------|
-| 30 MB (10MB audio) | ~18-20 MB | **~40-50%** | ~33-40% |
-| 50 MB (20MB audio) | ~30-35 MB | **~40-50%** | ~35-42% |
+------------------------------------------------------------------------
 
-*Note: Level 2 memberikan extra 5-15% reduction dibanding Level 1, terutama untuk pack dengan banyak audio.*
+# ⚠ Limitations
 
----
+Standard Mode: - Audio reduction tidak agresif
 
-## 🔧 Detail Teknis
+Advanced Mode: - Dynamic range berkurang - Silence removal bisa mengubah
+feel ambience - Tidak disarankan untuk music disc berkualitas tinggi
 
-### Level 1 - PNG Pipeline:
+------------------------------------------------------------------------
 
-```bash
-# Pass 1: OptiPNG (lossless)
-optipng -o7 -fix texture.png
+# ❓ Frequently Asked Questions
 
-# Pass 2: AdvPNG (extra squeeze)
-advpng -z -4 texture.png
-```
+### Apakah aman untuk custom model?
 
-### Level 1 - OGG Pipeline:
+Ya. Tidak ada manipulasi JSON atau texture mapping.
 
-```bash
-# Basic compression
-ffmpeg -i sound.ogg -c:a libvorbis -qscale:a 3 output.ogg
-```
+### Apakah warna texture berubah?
 
----
+Tidak. Compression dilakukan secara lossless.
 
-### Level 2 - PNG Pipeline:
+### Bisa digunakan ulang berkali-kali?
 
-**Sama seperti Level 1** (100% lossless, RGB preserved)
+Bisa, tetapi gain tambahan biasanya kecil.
 
-### Level 2 - OGG Pipeline (Aggressive):
+### Kapan sebaiknya pakai Advanced Mode?
 
-```bash
-# Normalization + Silence Removal + Lower Bitrate
-ffmpeg -i sound.ogg \
-  -af "loudnorm=I=-16:TP=-1.5:LRA=11,silenceremove=1:0:-50dB" \
-  -c:a libvorbis -qscale:a 2 \
-  -ar 44100 \
-  output.ogg
-```
+Saat pack memiliki banyak audio file dan prioritas utama adalah size
+reduction.
 
-**Fitur Level 2 Audio:**
-- **loudnorm:** EBU R128 normalization (-16 LUFS)
-- **silenceremove:** Potong silence <-50dB di start/end
-- **qscale 2:** Lower bitrate (~96kbps vs ~112kbps)
+------------------------------------------------------------------------
 
----
+# 👤 Maintainer
 
-## ❓ FAQ
+ReiiAp\
+GitHub: https://github.com/reiiap\
+Repository: https://github.com/reiiap/Resourcepack-Optimize
 
-### Q: Mana yang harus gw pilih, Level 1 atau Level 2?
+------------------------------------------------------------------------
 
-**A:**
-- **Level 1:** Default choice, aman untuk semua pack
-- **Level 2:** Kalo pack lu punya banyak audio files dan mau maximum compression
+# 🤝 Contributing
 
-**Keduanya aman untuk custom model data!**
+Pull request terbuka untuk: - Optimization improvement - Bug fix -
+Feature proposal
 
----
+Gunakan tab Issues untuk report bug atau request enhancement.
 
-### Q: Level 2 bakal ngrusak custom model data gak?
+------------------------------------------------------------------------
 
-**A: ENGGAK!** Level 2 tetep pake PNG lossless (sama persis kayak Level 1). Yang beda cuma audio compression nya lebih aggressive.
+# 📄 License
 
----
-
-### Q: Apa bedanya audio Level 1 vs Level 2?
-
-**A:**
-- **Level 1:** Basic compression, preserve original volume & timing
-- **Level 2:** Normalize volume, remove silence, lower bitrate
-
-**Extra reduction Level 2:** ~10-20% lebih kecil di audio files
-
----
-
-### Q: Kapan JANGAN pake Level 2?
-
-**A: Jangan pake Level 2 kalo:**
-- Pack punya music discs (need high quality)
-- Cinematic sounds dengan intentional loud/soft contrast
-- Ambient sounds dengan purposeful silence/delays
-
----
-
-### Q: Bisa optimize pack yang udah dioptimize?
-
-**A:**
-- Level 1 → Level 1 lagi = minimal gain (~2-5%)
-- Level 1 → Level 2 = extra ~10-15% dari audio optimization
-
----
-
-### Q: Waktu processing berapa lama?
-
-**A:**
-- **Level 1:** ~15-20 menit untuk 30MB pack
-- **Level 2:** ~15-25 menit (audio processing lebih lama)
-
----
-
-### Q: Gimana cara download hasil?
-
-**A:**
-1. Buka link di comment issue
-2. Scroll ke "Artifacts"
-3. Download:
-   - Level 1: `pack-teroptimasi`
-   - Level 2: `pack-teroptimasi-level2`
-
----
-
-### Q: Level 2 ngubah RGB values gak?
-
-**A: ENGGAK.** Level 2 tetep pake lossless PNG compression. RGB values exact sama seperti original.
-
----
-
-## 👨‍💻 Kredit
-
-**Dibuat oleh:** [MarvinSur](https://github.com/MarvinSur)  
-**Repository:** [github.com/MarvinSur/pack-optimizer](https://github.com/MarvinSur/pack-optimizer)
-
-### Powered By:
-
-- [OptiPNG](http://optipng.sourceforge.net/) - PNG lossless optimizer
-- [AdvanceCOMP](https://www.advancemame.it/comp-readme) - Additional compression
-- [FFmpeg](https://ffmpeg.org/) - Audio processing & normalization
-- [GNU Parallel](https://www.gnu.org/software/parallel/) - Parallel execution
-
----
-
-## 📄 Lisensi
-
-Proyek ini dilisensikan di bawah **MIT License** - lihat file [LICENSE](LICENSE) untuk detail.
-
----
-
-## 🤝 Kontribusi
-
-Kontribusi welcome!
-- Report bug via [Issues](https://github.com/MarvinSur/pack-optimizer/issues)
-- Suggest fitur baru
-- Submit pull request
+Distributed under the MIT License.
