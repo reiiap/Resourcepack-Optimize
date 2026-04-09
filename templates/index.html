@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Resourcepack Optimizer</title>
+</head>
+<body style="font-family:sans-serif;text-align:center;margin-top:100px;">
+
+  <h1>Resourcepack Optimizer</h1>
+
+  <input id="link" type="text" placeholder="Paste Dropbox link..." style="width:300px;">
+  <br><br>
+
+  <button onclick="optimize()">Optimize</button>
+
+  <p id="status"></p>
+
+  <script>
+    async function optimize() {
+      let url = document.getElementById("link").value;
+      let status = document.getElementById("status");
+
+      status.innerText = "Processing...";
+
+      let res = await fetch("/api/optimize", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ url })
+      });
+
+      let data = await res.json();
+
+      if (data.status === "success") {
+        status.innerHTML = `<a href="${data.download}">Download Result</a>`;
+      } else {
+        status.innerText = "Error: " + data.message;
+      }
+    }
+  </script>
+
+</body>
+</html>
